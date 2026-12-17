@@ -147,5 +147,9 @@ button:disabled{opacity:.6;cursor:wait}
 #manage .pill{margin-left:6px}
 @media(max-width:720px){
   .mg-row,.mg-add{grid-template-columns:1fr}
-  .mg-row .acts{justify-content:flex-start}
+  .mg-row .acts{justify-content:flex-start;flex-wrap:wrap}
+  .filters{grid-template-columns:1fr}              /* must come after the v2 rule above */
+  .topbar{flex-wrap:wrap;gap:8px}
+  .who{flex-wrap:wrap;gap:8px}
+  .who b,.who strong,#whoName{white-space:nowrap}
 }
