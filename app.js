@@ -49,10 +49,17 @@ function toast(msg, bad){ const t=$("toast"); t.textContent=msg; t.className="to
 
 /* ---------- backend call ---------- */
 async function post(body){
-  const res = await fetch(CONFIG.API_URL, { method:"POST", body: JSON.stringify(body) });
-  const out = await res.json();
-  if(!out.ok) throw new Error(out.error || "Something went wrong");
-  return out;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 120000);   // never hang forever on a bad connection
+  try{
+    const res = await fetch(CONFIG.API_URL, { method:"POST", body: JSON.stringify(body), signal: ctl.signal });
+    const out = await res.json();
+    if(!out.ok) throw new Error(out.error || "Something went wrong");
+    return out;
+  }catch(e){
+    if(e.name === "AbortError") throw new Error("The server is taking too long. Check your internet, then refresh the page – your last change may already be saved.");
+    if(e instanceof TypeError) throw new Error("Cannot reach the server. Check your internet connection and try again.");
+    throw e;
+  }finally{ clearTimeout(timer); }
 }
 const api = (action, data = {}) => post({action, name: curName, pin, ...data});
 function fileToBase64(file){
