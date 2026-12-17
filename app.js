@@ -265,13 +265,15 @@ document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.close
 $("manageBtn").onclick = () => { view = view === "manage" ? "dash" : "manage"; if(view==="dash") setupFilters(); render(); };
 
 function renderManage(){
-  const teamOpts = sel => TEAMS.map(t => `<option ${t.name===sel?"selected":""}>${esc(t.name)}</option>`).join("");
+  const teamOpts = sel => (sel && !TEAMS.some(t => t.name===sel) ? `<option value="" selected disabled>– choose a team –</option>` : "") +
+    TEAMS.map(t => `<option ${t.name===sel?"selected":""}>${esc(t.name)}</option>`).join("");
+  const teamGone = u => !TEAMS.some(t => t.name === u.region);       /* their team was deleted while they were removed */
   const row = u => `
     <div class="mg-row ${u.active?"":"off"}">
       <div><b>${esc(u.name)}</b>${u.active?"":' <small class="muted">(removed)</small>'}</div>
       <select data-act="role" data-name="${esc(u.name)}" ${u.active?"":"disabled"}>
         <option ${u.role==="Member"?"selected":""}>Member</option><option ${u.role==="Leader"?"selected":""}>Leader</option></select>
-      <select data-act="team" data-name="${esc(u.name)}" ${u.active?"":"disabled"}>${teamOpts(u.region)}</select>
+      <select data-act="team" data-name="${esc(u.name)}" ${u.active||teamGone(u)?"":"disabled"}>${teamOpts(u.region)}</select>
       <div class="acts">
         ${u.active
           ? `<button class="btn btn-ghost btn-sm" data-act="sheet" data-name="${esc(u.name)}" title="${SHEETS[u.name] ? "Change" : "Set"} this person's record sheet link">Sheet link</button>
@@ -334,12 +336,24 @@ function renderManage(){
 
 /* one handler for every button / dropdown in the manage screen */
 async function manage(action, data, okMsg){
+  const keep = ["amName","amTeam","amRole","amPin","amSheet","atName","atColor"].map(i => [i, $(i) && $(i).value]);
+  let failed = false;
   try{
-    if(LIVE){ await api(action, data); await reload(); }
+    if(LIVE){
+      await api(action, data);
+      /* the director changed their OWN PIN: keep this session signed in with the new one */
+      if(action === "updateMember" && data.newPin && data.member === curName){
+        pin = data.newPin;
+        if(sessionStorage.getItem("tr_sess")) sessionStorage.setItem("tr_sess", JSON.stringify({name:curName, pin}));
+      }
+      await reload();
+    }
     else demoManage(action, data);
     toast(okMsg || "Saved");
-  }catch(e){ toast(e.message, true); }
+  }catch(e){ failed = true; toast(e.message, true); }
   renderManage();
+  /* if it failed, give the director back what they had typed */
+  if(failed) keep.forEach(([i,v]) => { if($(i) && v != null) $(i).value = v; });
 }
 function onManage(e){
   const el = e.target.closest("[data-act]"); if(!el) return;
