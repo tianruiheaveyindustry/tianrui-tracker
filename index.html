@@ -8,6 +8,34 @@
 </head>
 <body>
 
+<!-- ============ INTRO (plays once when the site opens, then the login page appears) ============ -->
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="intro-glow g1"></div><div class="intro-glow g2"></div>
+  <div class="intro-stage">
+    <div class="intro-logo-wrap"><img src="logo.webp" alt="" class="intro-logo"></div>
+    <div class="intro-swoosh"></div>
+    <div class="intro-division"><i></i><span><b>INDIA</b> DIVISION</span><i></i></div>
+    <div class="intro-skip">Tap anywhere to skip</div>
+  </div>
+</div>
+<script>
+/* skip the intro for people who are already signed in (page refresh) */
+(function(){
+  var el = document.getElementById("intro");
+  try{ if(sessionStorage.getItem("tr_sess")){ el.remove(); return; } }catch(e){}
+  var done = false;
+  function close(fast){
+    if(done) return; done = true;
+    if(fast) el.classList.add("skip");
+    setTimeout(function(){ el.remove(); document.getElementById("login").classList.add("enter"); }, fast ? 380 : 0);
+  }
+  el.addEventListener("click", function(){ close(true); });
+  document.addEventListener("keydown", function(){ close(true); });
+  el.addEventListener("animationend", function(e){ if(e.animationName === "introOut") close(false); });
+  setTimeout(function(){ close(false); }, 5000);          /* safety net: always leave the intro */
+})();
+</script>
+
 <!-- ============ LOGIN ============ -->
 <section id="login" class="login-wrap">
   <div class="login-card">

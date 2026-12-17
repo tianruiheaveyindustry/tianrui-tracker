@@ -153,3 +153,52 @@ button:disabled{opacity:.6;cursor:wait}
   .who{flex-wrap:wrap;gap:8px}
   .who b,.who strong,#whoName{white-space:nowrap}
 }
+
+/* =====================================================================
+   INTRO – logo animation, then "INDIA DIVISION", then the login page.
+   Pure CSS timeline (about 4.7 s). It removes itself even if scripts fail.
+   ===================================================================== */
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer;
+  background:#fff;animation:introOut .7s ease 4s forwards}
+.intro.skip{animation:introSkip .38s ease forwards}
+.intro-glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:0;animation:glowIn 1.6s ease .1s forwards}
+.intro-glow.g1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:rgba(10,59,170,.20)}
+.intro-glow.g2{width:42vmax;height:42vmax;right:-14vmax;bottom:-16vmax;background:rgba(244,0,0,.15)}
+.intro-stage{position:relative;width:min(560px,84vw);text-align:center}
+
+.intro-logo-wrap{overflow:hidden}
+.intro-logo{display:block;width:100%;animation:logoIn 1.2s cubic-bezier(.2,.8,.2,1) .35s both, logoGlow 2.2s ease-in-out 1.6s 1}
+
+.intro-swoosh{height:4px;width:0;margin:18px auto 0;border-radius:4px;
+  background:linear-gradient(90deg,transparent,var(--red) 25%,var(--blue) 75%,transparent);
+  animation:swoosh .9s cubic-bezier(.3,.7,.2,1) 1.45s forwards}
+
+.intro-division{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;
+  color:var(--blue);font-weight:700;letter-spacing:.42em;font-size:clamp(15px,3.6vw,22px);white-space:nowrap}
+.intro-division span{opacity:0;transform:translateY(14px);letter-spacing:.9em;animation:divIn 1.1s cubic-bezier(.2,.8,.2,1) 2.05s forwards}
+.intro-division b{color:var(--red)}
+.intro-division i{height:2px;width:0;background:linear-gradient(90deg,transparent,var(--blue));animation:lineOut .9s ease 2.2s forwards}
+.intro-division i:last-child{background:linear-gradient(90deg,var(--blue),transparent)}
+
+.intro-skip{margin-top:46px;font-size:12px;letter-spacing:.12em;color:var(--muted);opacity:0;animation:fadeIn .6s ease 2.6s forwards}
+
+@keyframes logoIn{from{clip-path:inset(0 100% 0 0);opacity:0;transform:scale(.92) translateY(10px)}
+  to{clip-path:inset(0 0 0 0);opacity:1;transform:none}}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(10,59,170,0))}50%{filter:drop-shadow(0 10px 22px rgba(10,59,170,.28))}}
+@keyframes swoosh{to{width:min(320px,70%)}}
+@keyframes divIn{to{opacity:1;transform:none;letter-spacing:.42em}}
+@keyframes lineOut{to{width:clamp(28px,9vw,80px)}}
+@keyframes glowIn{to{opacity:1}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes introOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+@keyframes introSkip{to{opacity:0;visibility:hidden}}
+
+/* the login card glides in after the intro */
+.login-wrap.enter .login-card{animation:cardIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  .intro{animation:introOut .3s ease 1.6s forwards}
+  .intro *{animation-duration:.01s!important;animation-delay:0s!important}
+  .login-wrap.enter .login-card{animation:none}
+}
