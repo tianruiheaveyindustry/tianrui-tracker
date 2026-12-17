@@ -8,31 +8,56 @@
 </head>
 <body>
 
-<!-- ============ INTRO (plays once when the site opens, then the login page appears) ============ -->
-<div id="intro" class="intro" aria-hidden="true">
-  <div class="intro-glow g1"></div><div class="intro-glow g2"></div>
-  <div class="intro-stage">
-    <div class="intro-logo-wrap"><img src="logo.webp" alt="" class="intro-logo"></div>
-    <div class="intro-swoosh"></div>
-    <div class="intro-division"><i></i><span><b>INDIA</b> DIVISION</span><i></i></div>
-    <div class="intro-skip">Tap anywhere to skip</div>
+<!-- ============ INTRO (punch lines -> logo reveal -> login) ============ -->
+<div id="intro" class="ix" aria-hidden="true">
+  <canvas id="ixCv" class="ix-cv"></canvas>
+  <svg class="ix-gear g1" viewBox="-50 -50 100 100"><path id="gp" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+  <svg class="ix-gear g2" viewBox="-50 -50 100 100"><path class="gp2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+  <div class="ix-beam"></div>
+  <div class="ix-words">
+    <span class="w1">Heavy industry.</span>
+    <span class="w2">Precision-built.</span>
+    <span class="w3">Every task. <em>Delivered.</em></span>
   </div>
+  <div class="ix-flash"></div>
+  <div class="ix-reveal">
+    <img src="logo.webp" alt="" class="ix-logo">
+    <div class="ix-line"></div>
+    <div class="ix-div"><i></i><span><b>INDIA</b> DIVISION</span><i></i></div>
+    <div class="ix-sub">Team Task Tracker</div>
+  </div>
+  <div class="ix-skip">Tap anywhere to skip</div>
 </div>
 <script>
-/* skip the intro for people who are already signed in (page refresh) */
 (function(){
-  var el = document.getElementById("intro");
+  var el=document.getElementById("intro");
   try{ if(sessionStorage.getItem("tr_sess")){ el.remove(); return; } }catch(e){}
-  var done = false;
-  function close(fast){
-    if(done) return; done = true;
-    if(fast) el.classList.add("skip");
-    setTimeout(function(){ el.remove(); document.getElementById("login").classList.add("enter"); }, fast ? 380 : 0);
-  }
-  el.addEventListener("click", function(){ close(true); });
-  document.addEventListener("keydown", function(){ close(true); });
-  el.addEventListener("animationend", function(e){ if(e.animationName === "introOut") close(false); });
-  setTimeout(function(){ close(false); }, 5000);          /* safety net: always leave the intro */
+  /* gear outline */
+  function gear(n,ro,ri){var d="",s=Math.PI*2/n;for(var i=0;i<n;i++){var a=i*s,p=[[ri,a-s*.30],[ro,a-s*.18],[ro,a+s*.18],[ri,a+s*.30]];
+    p.forEach(function(q,k){d+=(i===0&&k===0?"M":"L")+(Math.cos(q[1])*q[0]).toFixed(1)+" "+(Math.sin(q[1])*q[0]).toFixed(1)+" ";});}
+    return d+"Z M14 0A14 14 0 1 0-14 0A14 14 0 1 0 14 0Z";}
+  var g=gear(14,46,38);document.getElementById("gp").setAttribute("d",g);
+  el.querySelector(".gp2").setAttribute("d",gear(10,46,38));
+  /* sparks */
+  var cv=document.getElementById("ixCv"),cx=cv.getContext&&cv.getContext("2d"),W,H,P=[],raf,t0=Date.now();
+  function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}size();
+  function spark(){var x=W*.5,y=H*.5,a=Math.random()*6.283,r=Math.max(W,H)*(.5+Math.random()*.4);
+    P.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,tx:x,ty:y,l:0,s:.006+Math.random()*.012,c:Math.random()<.5?"244,0,0":"90,150,255"});}
+  function frame(){var t=Date.now()-t0;cx.clearRect(0,0,W,H);
+    if(t<3600&&P.length<110&&Math.random()<.9)spark();
+    for(var i=P.length-1;i>=0;i--){var p=P[i];p.l+=p.s*(1+p.l*2.2);var k=Math.min(p.l,1),e=k*k;
+      var x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e,x2=p.x+(p.tx-p.x)*Math.max(e-.08,0),y2=p.y+(p.ty-p.y)*Math.max(e-.08,0);
+      cx.strokeStyle="rgba("+p.c+","+(1-k*.6)+")";cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x2,y2);cx.lineTo(x,y);cx.stroke();
+      if(p.l>=1)P.splice(i,1);}
+    raf=requestAnimationFrame(frame);}
+  if(cx&&!matchMedia("(prefers-reduced-motion:reduce)").matches)frame();
+  var done=false;
+  function close(fast){ if(done)return; done=true; if(fast)el.classList.add("skip");
+    setTimeout(function(){cancelAnimationFrame(raf);el.remove();document.getElementById("login").classList.add("enter");},fast?380:0);}
+  el.addEventListener("click",function(){close(true);});
+  document.addEventListener("keydown",function(){close(true);});
+  el.addEventListener("animationend",function(e){if(e.animationName==="ixOut")close(false);});
+  setTimeout(function(){close(false);},8000);
 })();
 </script>
 

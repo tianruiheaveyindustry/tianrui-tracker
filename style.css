@@ -155,50 +155,62 @@ button:disabled{opacity:.6;cursor:wait}
 }
 
 /* =====================================================================
-   INTRO – logo animation, then "INDIA DIVISION", then the login page.
-   Pure CSS timeline (about 4.7 s). It removes itself even if scripts fail.
+   INTRO v2 - heavy-industry punch lines, then logo reveal (about 7.3 s)
    ===================================================================== */
-.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;cursor:pointer;
-  background:#fff;animation:introOut .7s ease 4s forwards}
-.intro.skip{animation:introSkip .38s ease forwards}
-.intro-glow{position:absolute;border-radius:50%;filter:blur(70px);opacity:0;animation:glowIn 1.6s ease .1s forwards}
-.intro-glow.g1{width:46vmax;height:46vmax;left:-14vmax;top:-16vmax;background:rgba(10,59,170,.20)}
-.intro-glow.g2{width:42vmax;height:42vmax;right:-14vmax;bottom:-16vmax;background:rgba(244,0,0,.15)}
-.intro-stage{position:relative;width:min(560px,84vw);text-align:center}
+.ix{position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;color:#fff;
+  background:radial-gradient(ellipse at 50% 45%,#16203a 0%,#0a0f1e 60%,#05070f 100%);
+  animation:ixOut .7s ease 6.6s forwards}
+.ix.skip{animation:ixSkip .38s ease forwards}
+.ix-cv{position:absolute;inset:0;width:100%;height:100%}
+.ix-gear{position:absolute;color:rgba(120,160,255,.16);animation:ixSpin 14s linear infinite,ixFadeGear .6s ease 3.55s forwards}
+.ix-gear.g1{width:min(70vmin,520px);left:-14vmin;bottom:-16vmin}
+.ix-gear.g2{width:min(54vmin,400px);right:-10vmin;top:-12vmin;color:rgba(244,60,60,.16);animation-direction:reverse,normal}
+.ix-beam{position:absolute;left:0;right:0;top:50%;height:2px;transform:scaleX(0);
+  background:linear-gradient(90deg,transparent,#F40000,#5a96ff,transparent);box-shadow:0 0 18px #5a96ff;
+  animation:ixBeam .9s cubic-bezier(.3,.7,.2,1) .15s forwards,ixBeamOff .5s ease 3.5s forwards}
+.ix-words{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 6vw}
+.ix-words span{grid-area:1/1;font-weight:800;letter-spacing:-.01em;font-size:clamp(30px,7.2vw,76px);opacity:0;transform:translateY(26px) scale(.96);filter:blur(8px)}
+.ix-words em{font-style:normal;color:#ff4747}
+.ix-words .w1{animation:ixWord 1.15s cubic-bezier(.2,.8,.2,1) .55s both}
+.ix-words .w2{animation:ixWord 1.15s cubic-bezier(.2,.8,.2,1) 1.7s both}
+.ix-words .w3{animation:ixWordLast 1.1s cubic-bezier(.2,.8,.2,1) 2.85s both}
+.ix-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:ixFlash 1s ease 3.55s forwards}
+.ix-reveal{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;
+  background:#fff;opacity:0;animation:ixShow .01s linear 3.8s forwards;padding:0 6vw}
+.ix-logo{width:min(560px,84vw);clip-path:inset(0 100% 0 0);animation:ixLogo 1.1s cubic-bezier(.2,.8,.2,1) 3.9s forwards}
+.ix-line{height:4px;width:0;margin:18px auto 0;border-radius:4px;background:linear-gradient(90deg,transparent,#F40000 25%,#0A3BAA 75%,transparent);animation:ixLine .9s cubic-bezier(.3,.7,.2,1) 4.7s forwards}
+.ix-div{display:flex;align-items:center;gap:16px;margin-top:20px;color:#0A3BAA;font-weight:700;font-size:clamp(15px,3.6vw,22px);white-space:nowrap}
+.ix-div span{opacity:0;letter-spacing:.9em;transform:translateY(14px);animation:ixDiv 1.1s cubic-bezier(.2,.8,.2,1) 5.2s forwards}
+.ix-div b{color:#F40000}
+.ix-div i{height:2px;width:0;background:linear-gradient(90deg,transparent,#0A3BAA);animation:ixLn .9s ease 5.4s forwards}
+.ix-div i:last-child{background:linear-gradient(90deg,#0A3BAA,transparent)}
+.ix-sub{margin-top:30px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#6B7690;opacity:0;animation:ixFade .7s ease 5.9s forwards}
+.ix-skip{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;letter-spacing:.12em;color:#8fa0c8;opacity:0;animation:ixFade .6s ease 1s forwards;z-index:3;mix-blend-mode:difference}
 
-.intro-logo-wrap{overflow:hidden}
-.intro-logo{display:block;width:100%;animation:logoIn 1.2s cubic-bezier(.2,.8,.2,1) .35s both, logoGlow 2.2s ease-in-out 1.6s 1}
-
-.intro-swoosh{height:4px;width:0;margin:18px auto 0;border-radius:4px;
-  background:linear-gradient(90deg,transparent,var(--red) 25%,var(--blue) 75%,transparent);
-  animation:swoosh .9s cubic-bezier(.3,.7,.2,1) 1.45s forwards}
-
-.intro-division{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px;
-  color:var(--blue);font-weight:700;letter-spacing:.42em;font-size:clamp(15px,3.6vw,22px);white-space:nowrap}
-.intro-division span{opacity:0;transform:translateY(14px);letter-spacing:.9em;animation:divIn 1.1s cubic-bezier(.2,.8,.2,1) 2.05s forwards}
-.intro-division b{color:var(--red)}
-.intro-division i{height:2px;width:0;background:linear-gradient(90deg,transparent,var(--blue));animation:lineOut .9s ease 2.2s forwards}
-.intro-division i:last-child{background:linear-gradient(90deg,var(--blue),transparent)}
-
-.intro-skip{margin-top:46px;font-size:12px;letter-spacing:.12em;color:var(--muted);opacity:0;animation:fadeIn .6s ease 2.6s forwards}
-
-@keyframes logoIn{from{clip-path:inset(0 100% 0 0);opacity:0;transform:scale(.92) translateY(10px)}
-  to{clip-path:inset(0 0 0 0);opacity:1;transform:none}}
-@keyframes logoGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(10,59,170,0))}50%{filter:drop-shadow(0 10px 22px rgba(10,59,170,.28))}}
-@keyframes swoosh{to{width:min(320px,70%)}}
-@keyframes divIn{to{opacity:1;transform:none;letter-spacing:.42em}}
-@keyframes lineOut{to{width:clamp(28px,9vw,80px)}}
-@keyframes glowIn{to{opacity:1}}
-@keyframes fadeIn{to{opacity:1}}
-@keyframes introOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
-@keyframes introSkip{to{opacity:0;visibility:hidden}}
+@keyframes ixBeam{to{transform:scaleX(1)}}
+@keyframes ixBeamOff{to{opacity:0}}
+@keyframes ixSpin{to{transform:rotate(360deg)}}
+@keyframes ixFadeGear{to{opacity:0}}
+@keyframes ixWord{0%{opacity:0;transform:translateY(26px) scale(.96);filter:blur(8px)}28%,70%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translateY(-22px) scale(1.03);filter:blur(6px)}}
+@keyframes ixWordLast{0%{opacity:0;transform:translateY(26px) scale(.96);filter:blur(8px)}35%,100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes ixFlash{0%{opacity:0}40%{opacity:1}100%{opacity:1}}
+@keyframes ixShow{to{opacity:1}}
+@keyframes ixLogo{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes ixLine{to{width:min(320px,70%)}}
+@keyframes ixDiv{to{opacity:1;transform:none;letter-spacing:.42em}}
+@keyframes ixLn{to{width:clamp(28px,9vw,80px)}}
+@keyframes ixFade{to{opacity:1}}
+@keyframes ixOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+@keyframes ixSkip{to{opacity:0;visibility:hidden}}
 
 /* the login card glides in after the intro */
 .login-wrap.enter .login-card{animation:cardIn .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
-  .intro{animation:introOut .3s ease 1.6s forwards}
-  .intro *{animation-duration:.01s!important;animation-delay:0s!important}
+  .ix{animation:ixOut .3s ease 2.4s forwards}
+  .ix-gear,.ix-beam,.ix-words{display:none}
+  .ix-flash{animation-delay:.2s}.ix-reveal{animation-delay:.4s}
+  .ix-logo,.ix-line,.ix-div *,.ix-sub{animation-delay:.4s!important;animation-duration:.3s!important}
   .login-wrap.enter .login-card{animation:none}
 }
