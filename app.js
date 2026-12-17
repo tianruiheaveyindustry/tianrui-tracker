@@ -348,16 +348,16 @@ function onManage(e){
   if(isChange && act==="role") manage("updateMember", {member:name, role:el.value}, `${name} is now ${el.value}`);
   else if(isChange && act==="team") manage("updateMember", {member:name, region:el.value}, `${name} moved to ${el.value}`);
   else if(isChange && act==="color") manage("updateTeam", {team, color:el.value}, "Colour changed");
-  else if(isClick && act==="pin"){ const p = prompt(`New PIN for ${name} (at least 4 characters):`); if(p) manage("updateMember", {member:name, pin:p.trim()}, "PIN updated"); }
+  else if(isClick && act==="pin"){ const p = prompt(`New PIN for ${name} (at least 4 characters):`); if(p) manage("updateMember", {member:name, newPin:p.trim()}, "PIN updated"); }
   else if(isClick && act==="sheet"){ const l = prompt(`Paste ${name}'s record sheet link (Google Sheet or Zoho Sheet):`, SHEETS[name] || ""); if(l && l.trim()) manage("updateMember", {member:name, sheetLink:l.trim()}, "Sheet link saved – ask the owner to run Rebuild if old tasks should be copied"); }
   else if(isClick && act==="remove"){ if(confirm(`Remove ${name}? Their past tasks and Google Sheet are kept, and you can restore them later.`)) manage("updateMember", {member:name, active:false}, `${name} removed`); }
   else if(isClick && act==="restore") manage("updateMember", {member:name, active:true}, `${name} restored`);
   else if(isClick && act==="rename"){ const n = prompt(`New name for the ${team} team:`, team); if(n && n.trim() !== team) manage("updateTeam", {team, newName:n.trim()}, "Team renamed"); }
   else if(isClick && act==="delteam"){ if(confirm(`Delete the ${team} team? (Only works when it has no members.)`)) manage("removeTeam", {team}, "Team deleted"); }
   else if(isClick && act==="addmember"){
-    const d = {member:$("amName").value.trim(), region:$("amTeam").value, role:$("amRole").value, pin:$("amPin").value.trim(), sheetLink:$("amSheet").value.trim()};
+    const d = {member:$("amName").value.trim(), region:$("amTeam").value, role:$("amRole").value, newPin:$("amPin").value.trim(), sheetLink:$("amSheet").value.trim()};
     if(!d.member || !d.region) return toast("Enter a name and choose a team", true);
-    if(d.pin.length < 4) return toast("PIN must be at least 4 characters", true);
+    if(d.newPin.length < 4) return toast("PIN must be at least 4 characters", true);
     manage("addMember", d, `${d.member} added to ${d.region}`);
   }
   else if(isClick && act==="addteam"){
