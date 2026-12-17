@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tianrui India – Team Task Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" class="login-wrap">
+  <div class="login-card">
+    <img src="logo.webp" alt="Tianrui Heavy Industry" class="login-logo">
+    <h1>India Team Task Tracker</h1>
+    <p class="muted">Sign in to see and update your work</p>
+
+    <label>Your name</label>
+    <select id="loginName"></select>
+
+    <label>PIN</label>
+    <input type="password" id="loginPin" placeholder="Enter your PIN">
+
+    <p id="loginErr" class="login-err hidden"></p>
+    <button class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
+    <p class="demo-note" id="demoNote"></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <img src="logo.webp" alt="Tianrui" class="top-logo">
+    <div class="top-right">
+      <div class="who">
+        <strong id="whoName"></strong>
+        <span id="whoRole" class="pill"></span>
+      </div>
+      <a id="mySheet" class="btn btn-ghost hidden" target="_blank" rel="noopener">📊 My Sheet</a>
+      <button class="btn btn-ghost" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <h2 id="pageTitle"></h2>
+        <p class="muted" id="pageSub"></p>
+      </div>
+      <button class="btn btn-primary hidden" id="newTaskBtn">+ Create Task</button>
+      <button class="btn btn-primary hidden" id="manageBtn">⚙ Manage Team</button>
+    </div>
+
+    <!-- tabs (leaders only) -->
+    <div class="tabs hidden" id="tabs">
+      <button class="tab active" data-tab="mine">My Tasks</button>
+      <button class="tab" data-tab="team">My Team's Tasks</button>
+    </div>
+
+    <div id="dash">
+    <!-- filters: director + leader's team tab -->
+    <div class="filters hidden" id="filters">
+      <select id="fPerson"></select>
+      <select id="fStatus">
+        <option value="">All status</option>
+        <option>Pending</option><option>Completed</option><option>Postponed</option>
+      </select>
+      <select id="fMonth">
+        <option value="">All time</option>
+        <option value="this">This month</option>
+        <option value="last">Last month</option>
+      </select>
+    </div>
+
+    <!-- selected person banner (director / leader team tab) -->
+    <div id="selected" class="selected hidden"></div>
+
+    <!-- summary cards -->
+    <div class="stats" id="stats"></div>
+
+    <!-- task table -->
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th><th>Task</th><th id="thWho">Assigned by</th>
+              <th>Due</th><th>Status</th><th>Review</th><th>File</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="taskRows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty hidden">No tasks found.</p>
+    </div>
+
+    <!-- director: every person's Google Sheet, kept at the bottom -->
+    <section id="peopleWrap" class="hidden">
+      <h3 class="section-title">📊 Record sheets – all staff</h3>
+      <div id="people" class="people"></div>
+    </section>
+    </div><!-- /dash -->
+
+    <!-- director: manage teams & members -->
+    <div id="manage" class="hidden"></div>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- ============ CREATE TASK MODAL ============ -->
+<div class="modal hidden" id="createModal">
+  <div class="modal-box">
+    <h3>Create Task</h3>
+    <label>Task title</label>
+    <input id="cTitle" placeholder="e.g. Send quotation to Ambuja Cement">
+    <label>Details (optional)</label>
+    <textarea id="cDetails" rows="3" placeholder="What needs to be done?"></textarea>
+    <label>Assign to <span class="muted">(tick one or more)</span></label>
+    <div id="cAssign" class="check-list"></div>
+    <label>Due date</label>
+    <input type="date" id="cDue">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="cSave">Publish Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ UPDATE TASK MODAL ============ -->
+<div class="modal hidden" id="updateModal">
+  <div class="modal-box">
+    <h3 id="uTitle">Update Task</h3>
+    <label>Status</label>
+    <select id="uStatus">
+      <option>Pending</option><option>Completed</option><option>Postponed</option>
+    </select>
+    <label>Review / what you did</label>
+    <textarea id="uReview" rows="4" placeholder="Write your review of the task"></textarea>
+    <label>Technical document (optional)</label>
+    <input type="file" id="uFile">
+    <p class="muted small">The file is saved to the company drive and its link is added to your record sheet. When you mark the task Completed, it is added to your record sheet automatically. Max 8 MB.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cancel</button>
+      <button class="btn btn-primary" id="uSave">Save Update</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  /* if app.js could not load (e.g. page opened in a preview that blocks local files), say so instead of an empty list */
+  if (typeof LIVE === "undefined") {
+    var e = document.getElementById("loginErr");
+    e.textContent = "The page could not load its script (app.js). Open index.html directly in Chrome/Edge, or from your GitHub Pages link.";
+    e.classList.remove("hidden");
+  }
+</script>
+</body>
+</html>
